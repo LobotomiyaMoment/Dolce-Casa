@@ -1,7 +1,8 @@
 import type { Product } from '../../entities/product/model/types'
+import { apiUrl } from './client'
 
 export async function loadProducts(): Promise<Product[]> {
-  const response = await fetch('/api/products')
+  const response = await fetch(apiUrl('/api/products'))
   if (!response.ok) throw new Error(`Products API error: ${response.status}`)
 
   const data = await response.json()
