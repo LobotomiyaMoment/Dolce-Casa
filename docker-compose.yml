@@ -1,0 +1,17 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: dolce-casa-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: dolce_casa
+      MYSQL_USER: dolce
+      MYSQL_PASSWORD: dolce_secret
+      MYSQL_ROOT_PASSWORD: root_secret
+    ports:
+      - "3307:3306"
+    volumes:
+      - dolce_mysql_data:/var/lib/mysql
+      - ./server/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+volumes:
+  dolce_mysql_data:

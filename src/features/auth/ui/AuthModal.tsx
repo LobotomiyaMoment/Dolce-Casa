@@ -1,0 +1,9 @@
+import { type FormEvent, useState } from 'react'
+import { ArrowRight, X } from 'lucide-react'
+import { login, register, type User } from '../../../shared/api/auth'
+
+export function AuthModal({mode,onClose,onSuccess}:{mode:'login'|'register';onClose:()=>void;onSuccess:(user:User,favorites:number[])=>void}){
+ const [isLogin,setIsLogin]=useState(mode==='login'); const [error,setError]=useState(''); const [pending,setPending]=useState(false)
+ async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setError('');setPending(true);const data=Object.fromEntries(new FormData(e.currentTarget).entries()) as Record<string,string>;try{const result=isLogin?await login(data.email,data.password):await register(data);onSuccess(result.user,result.favorites);onClose()}catch(error){setError(error instanceof Error?error.message:'Спробуйте ще раз')}finally{setPending(false)}}
+ return <div className="modal-wrap"><div className="modal auth-modal"><button className="modal-close" onClick={onClose}><X/></button><p className="eyebrow">DOLCE CASA · АКАУНТ</p><h2>{isLogin?'Вхід до акаунта':'Створення акаунта'}</h2><form className="auth-form" onSubmit={submit}>{!isLogin&&<><label>Ім’я<input name="firstName" required placeholder="Олександра"/></label><label>Телефон<input name="phone" placeholder="+380..."/></label></>}<label>Email<input name="email" type="email" required placeholder="you@email.com"/></label><label>Пароль<input name="password" type="password" minLength={6} required placeholder="Мінімум 6 символів"/></label>{error&&<p className="form-error">{error}</p>}<button className="btn dark wide" disabled={pending}>{pending?'Зачекайте...':isLogin?'Увійти':'Створити акаунт'} <ArrowRight size={16}/></button></form><button className="switch-auth" onClick={()=>setIsLogin(!isLogin)}>{isLogin?'Ще не маєте акаунта? Зареєструватися':'Вже маєте акаунт? Увійти'}</button></div></div>
+}
